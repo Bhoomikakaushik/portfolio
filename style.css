@@ -7,7 +7,7 @@
 body{
     overflow-x: hidden;
     box-sizing: border-box;
-    width: 100vw;
+    width: 100%;
 }
 
 .main{
@@ -79,10 +79,10 @@ body{
     justify-content: center;
 }
 .large-heading{
-    font-family: 'Alata';font-size: 28px;
+    font-family: 'Alata';font-size: clamp(22px, 5vw, 28px);
 }
 .text-description{
-    font-family: 'Alata';font-size: 22px;
+    font-family: 'Alata';font-size: clamp(17px, 4vw, 22px);
 }
 
 .image-container {
@@ -94,6 +94,10 @@ body{
 
 .outer-img {
   height: 320px;
+  flex-shrink: 0;
+  /* shrink the whole circle on small screens without changing the Spline layout inside it */
+  transform: scale(var(--s, 1));
+  margin: calc(-160px * (1 - var(--s, 1)));
   width: 320px; 
   background-color: #312017;
   display: flex;
@@ -121,6 +125,10 @@ body{
     width: 100%;
     height: 100%;
     border: none;
+    /* The "Built with Spline" badge sits in the bottom strip of the frame. On desktop that
+       strip is already pushed out of the circle by the transform below, so cropping it changes
+       nothing you can see there, but it guarantees the badge never shows at any screen size. */
+    clip-path: inset(0 0 18% 0);
     transition: transform 1s ease-out; 
     transform: 
         translateX(15%)
@@ -140,8 +148,11 @@ body{
   transform: translateZ(20px); 
   pointer-events: none;
 }
-.inner-img:hover iframe {
-  transform: scale(1.2) translateY(10%);
+/* hover effect only on devices with a real mouse (touch screens keep the hover state after a tap) */
+@media (hover: hover) {
+  .inner-img:hover iframe {
+    transform: scale(1.2) translateY(10%);
+  }
 }
 
 .contact-button-div{
@@ -176,7 +187,7 @@ body{
     .main-container{
         grid-template-columns: 1fr; 
         margin: 0;
-        padding: 10px;
+        padding: 10px 1.25rem;
         width: 100%;
     }
     .image-container{
@@ -196,6 +207,10 @@ body{
     .main-container > *:last-child {
         order: 1; 
     }
+}
+
+/* Navbar collapses earlier than the hero layout: 7 links need the room */
+@media (max-width: 1100px) {
     .menu-icon {
         display: block;
         margin-right: 1rem;
@@ -209,8 +224,9 @@ body{
     .nav-links {
         display: none;
         flex-direction: column;
+        align-items: stretch;
         width: 100%;
-        margin-top: 0.5rem;
+        margin: 0.5rem 0 0 0;
     }
 
     .nav-links.active {
@@ -218,6 +234,7 @@ body{
     }
 
     .nav-links a {
+        box-sizing: border-box;
         margin: 0.5rem 0;
         width: 100%;
         font-size: 1.3rem;
@@ -531,7 +548,7 @@ i{
 }
 .tech-skills-grid{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 1.5rem;
 }
 .tech-card{
@@ -614,6 +631,7 @@ i{
     min-height: 30rem;
     height: auto;
     padding:10px;
+    box-sizing: border-box; /* keeps each slide exactly as wide as Swiper expects */
 }
 
 .project-image {
@@ -669,7 +687,8 @@ i{
 .project-info {
     flex: 1 1 50%;
     min-width: 0;
-    height: 100%;   
+    overflow-wrap: break-word;
+    height: 100%;
     padding: 30px;
     line-height: 1.5;
     font-weight: 300;
@@ -743,7 +762,7 @@ i{
         align-items: center;
         justify-content: center; 
         flex-wrap: wrap;
-        margin: 0 !important;
+        min-height: auto;
     }
 
     .project-image,
@@ -890,7 +909,7 @@ i{
 .footer-main{
     bottom: 0;
     width: 100%;
-    height: 70px;
+    min-height: 70px;
     background-color: #312017;
     color: #ccc;
     border-radius: 30px 30px 0 0;
@@ -921,5 +940,155 @@ i{
         align-items: center;
         text-align: center;
         border-radius: 30px 30px 0 0;
+    }
+}
+
+/* ================= Responsive fixes ================= */
+img{
+    max-width: 100%;
+}
+
+/* h1/h2 inherit 2em/1.5em of the heading box, so scale them fluidly */
+.large-heading h1{
+    font-size: clamp(1.75rem, 5vw, 3.5rem);
+}
+.large-heading h2{
+    font-size: clamp(1.5rem, 4vw, 2.6rem);
+}
+
+.contact-container{
+    flex-wrap: wrap;
+    row-gap: 1rem;
+}
+.contact-heading h1{
+    font-size: clamp(2rem, 7vw, 3.5rem);
+}
+.email{
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+}
+.email p{
+    overflow-wrap: anywhere;
+}
+
+/* ----- Tablet / large phone ----- */
+@media (max-width: 768px){
+    .section-about,
+    .section-skills,
+    .section-experience,
+    .section-projects{
+        margin: 1rem;
+        padding: 1.5rem 1rem;
+    }
+    .section-education,
+    .section-contact{
+        margin: 1rem;
+        padding: 1.5rem 0.5rem;
+    }
+
+    .about-heading h1,
+    .education-heading h1,
+    .skill-heading h1,
+    .experience-heading h1,
+    .project-heading h1,
+    .contact-heading h1{
+        padding: 0;
+    }
+    .about-heading h1,
+    .education-heading h1,
+    .skill-heading h1,
+    .experience-heading h1,
+    .project-heading h1{
+        font-size: 2rem;
+    }
+
+    .about-container{
+        padding: 0.5rem 0;
+    }
+    .about-para{
+        padding: 0;
+    }
+    .about-para p{
+        font-size: 1rem;
+        line-height: 1.7;
+        text-align: left;
+    }
+
+    .tech-skills-heading{
+        font-size: 1.5rem;
+    }
+    .project-info{
+        padding: 15px 0 20px 0;
+    }
+}
+
+/* ----- Phones ----- */
+@media (max-width: 600px){
+    .edu-outer-container{
+        gap: 0.5rem;
+    }
+    .edu-inner-container{
+        width: 100%;
+        max-width: 320px;
+        margin: 0.5rem 0;
+    }
+
+    .exp-header h3{
+        font-size: 1.15rem;
+    }
+    .stat h3{
+        font-size: 1.4rem;
+    }
+
+    .project-info h2{
+        font-size: 1.3rem;
+    }
+    .project-info button{
+        padding: 9px 18px;
+        font-size: 0.9rem;
+    }
+}
+
+/* ----- Small phones (320-480px) ----- */
+/* hero circle scale: 320px circle * scale must fit the screen */
+@media (max-width: 400px){
+    .image-container{
+        --s: 0.9;
+    }
+}
+@media (max-width: 340px){
+    .image-container{
+        --s: 0.8;
+    }
+}
+
+@media (max-width: 480px){
+    .username{
+        margin: 0.5rem;
+    }
+    .main-container{
+        padding: 10px 1rem;
+    }
+    .contact-button{
+        padding: 9px 20px;
+        font-size: 16px;
+    }
+    .contact-button-div{
+        margin: 18px 0;
+    }
+    .section-about,
+    .section-skills,
+    .section-experience,
+    .section-projects,
+    .section-education,
+    .section-contact{
+        margin: 0.75rem;
+    }
+    .ph-big{
+        font-size: 3rem;
+    }
+    .ph-label{
+        font-size: 1.1rem;
     }
 }
